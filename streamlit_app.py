@@ -25,8 +25,13 @@ iframe{border:0}
 </style>""", unsafe_allow_html=True)
 
 
+def files_version() -> str:
+    """Size and modified time of every dashboard file, so a new push to GitHub rebuilds the page (no reboot needed)."""
+    return "|".join(f"{n}:{(HERE / n).stat().st_size}:{(HERE / n).stat().st_mtime_ns}" for n in ["index.html"] + DATA_FILES)
+
+
 @st.cache_data(show_spinner="Loading Bench Explorer…")
-def build_page() -> str:
+def build_page(version: str) -> str:
     """Return the dashboard HTML with every data file embedded and fetch() answered from memory."""
     html = (HERE / "index.html").read_text(encoding="utf-8")
     data = {name: json.loads((HERE / name).read_text(encoding="utf-8")) for name in DATA_FILES}
@@ -41,4 +46,4 @@ def build_page() -> str:
     return html.replace("<script>", shim + "<script>", 1)
 
 
-components.html(build_page(), height=2600, scrolling=True)
+components.html(build_page(files_version()), height=2600, scrolling=True)
